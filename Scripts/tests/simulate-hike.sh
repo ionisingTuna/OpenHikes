@@ -135,6 +135,18 @@ check 0 \
     output+ "Would clear simulated location on $pro_udid" \
     calls- "xcrun simctl location"
 
+# Keep only the commands the script needs to start, with no xcrun in PATH.
+without_xcode="$work/without-xcode"
+mkdir -p "$without_xcode"
+ln -s "$(command -v dirname)" "$without_xcode/dirname"
+run_script "simulate-hike stop --dry-run works without xcrun" \
+    env PATH="$without_xcode" "$BASH" "$simulate_hike" stop --device "$pro_udid" --dry-run
+check 0 output+ "Would clear simulated location" calls- "xcrun"
+
+run_script "simulate-hike still requires xcrun to stop a real replay" \
+    env PATH="$without_xcode" "$BASH" "$simulate_hike" stop --device "$pro_udid"
+check 1 output+ "xcrun is required"
+
 run_script "simulate-hike --help prints the usage without touching a device" \
     "$simulate_hike" --help
 check 0 \
