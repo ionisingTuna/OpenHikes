@@ -40,6 +40,14 @@ run_script "simulate-hike --points replays only the first points" \
     "$simulate_hike" start --device "$pro_udid" --route "$route_gpx" --points 2 --dry-run
 check 0 output+ "Waypoints: 2"
 
+run_script "simulate-hike refuses a zero-padded single-point replay" \
+    "$simulate_hike" start --device "$pro_udid" --route "$route_gpx" --points 01 --dry-run
+check 2 output+ "at least 2"
+
+run_script "simulate-hike treats a zero-padded zero as the full route" \
+    "$simulate_hike" start --device "$pro_udid" --route "$route_gpx" --points 00 --dry-run
+check 0 output+ "Waypoints: 4"
+
 # --full is `--points 0`, and the distinction matters: 0 is the only value that
 # means the whole track, since 1 is refused and everything else is a ceiling.
 run_script "simulate-hike --full replays the whole track" \
@@ -59,6 +67,10 @@ awk 'BEGIN {
 run_script "simulate-hike --full summarises a route of thousands of points" \
     "$simulate_hike" start --device "$pro_udid" --route "$long_route_gpx" --full --dry-run
 check 0 output+ "Waypoints: 8000 (47.500000,12.600000 -> 47.507999,12.607999)"
+
+run_script "simulate-hike reads a zero-padded point count in decimal" \
+    "$simulate_hike" start --device "$pro_udid" --route "$long_route_gpx" --points 08 --dry-run
+check 0 output+ "Waypoints: 8" output- "value too great for base"
 
 run_script "simulate-hike hands the waypoints and the playback options to simctl" \
     "$simulate_hike" start --device "$pro_udid" --route "$route_gpx" --speed 4 --interval 2
