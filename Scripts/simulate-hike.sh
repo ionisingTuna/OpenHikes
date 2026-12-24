@@ -152,7 +152,16 @@ fi
 
 waypoints="$(
     xmllint --format "$route" \
-        | sed -nE 's/^[[:space:]]*<trkpt lat="([^"]+)" lon="([^"]+)".*/\1,\2/p' \
+        | awk '
+            /^[[:space:]]*<trkpt[[:space:]]/ {
+                sub(/>.*/, "")
+                if (!match($0, /[[:space:]]lat="[^"]+"/)) next
+                lat = substr($0, RSTART + 6, RLENGTH - 7)
+                if (!match($0, /[[:space:]]lon="[^"]+"/)) next
+                lon = substr($0, RSTART + 6, RLENGTH - 7)
+                print lat "," lon
+            }
+        ' \
         | if (( point_limit > 0 )); then
             sed -n "1,${point_limit}p"
         else
