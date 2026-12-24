@@ -145,7 +145,10 @@ if [[ ! "$point_limit" =~ ^[0-9]+$ ]]; then
     echo "--points must be an integer." >&2
     exit 2
 fi
-if (( point_limit == 1 )); then
+# Bash arithmetic reads a leading zero as octal. Keep the count in decimal.
+point_limit="${point_limit#"${point_limit%%[!0]*}"}"
+point_limit="${point_limit:-0}"
+if [[ "$point_limit" == 1 ]]; then
     echo "--points must be 0 for the full route or at least 2." >&2
     exit 2
 fi
@@ -153,7 +156,7 @@ fi
 waypoints="$(
     xmllint --format "$route" \
         | sed -nE 's/^[[:space:]]*<trkpt lat="([^"]+)" lon="([^"]+)".*/\1,\2/p' \
-        | if (( point_limit > 0 )); then
+        | if [[ "$point_limit" != 0 ]]; then
             sed -n "1,${point_limit}p"
         else
             cat
