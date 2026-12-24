@@ -104,10 +104,10 @@ case "$action" in
         ;;
 esac
 
-command -v xcrun >/dev/null 2>&1 || {
+if [[ "$dry_run" == false ]] && ! command -v xcrun >/dev/null 2>&1; then
     echo "xcrun is required. Install Xcode command-line tools first." >&2
     exit 1
-}
+fi
 
 if [[ "$action" == "stop" ]]; then
     if [[ "$dry_run" == true ]]; then
