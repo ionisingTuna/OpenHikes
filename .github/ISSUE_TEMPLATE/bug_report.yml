@@ -18,3 +18,9 @@ body:
     attributes:
       label: Device
       placeholder: iPhone 18 Pro, iOS 27.2
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Open Settings > About in OpenHikes and copy the Version shown there.
