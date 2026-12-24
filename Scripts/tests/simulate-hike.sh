@@ -36,6 +36,12 @@ check 0 \
     output+ "Playback: 12 m/s, updates every 1 s" \
     calls- "xcrun simctl location"
 
+reordered_route="$work/reordered-route.gpx"
+sed -E 's/lat="([^"]+)" lon="([^"]+)"/lon="\2" lat="\1"/' "$route_gpx" > "$reordered_route"
+run_script "simulate-hike reads GPX points with longitude before latitude" \
+    "$simulate_hike" start --device "$pro_udid" --route "$reordered_route" --dry-run
+check 0 output+ "Waypoints: 4 (47.718420,12.831774 -> 47.718700,12.832400)"
+
 run_script "simulate-hike --points replays only the first points" \
     "$simulate_hike" start --device "$pro_udid" --route "$route_gpx" --points 2 --dry-run
 check 0 output+ "Waypoints: 2"
